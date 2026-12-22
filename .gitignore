@@ -4,3 +4,7 @@ __pycache__/
 itech_diagnostics.log
 venv/
 .venv/
+.aider*
+.aider.chat.history.md
+.aider.input.history
+.aider.tags.cache.v4/
