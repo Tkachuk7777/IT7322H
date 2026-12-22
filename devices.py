@@ -150,7 +150,10 @@ class ITECH_IT7322H(BaseDevice):
             time.sleep(0.15)
             self.send_scpi(f"CONF:PROT:CURR:RMS {c}", expect_response=False)
             time.sleep(0.15)
-            return self.send_scpi("SYST:ERR?")
+            err = self.send_scpi("SYST:ERR?")
+            time.sleep(0.15)
+            self.send_scpi("SYST:LOC", expect_response=False)
+            return err
 
     def toggle_output(self, current_state):
         with self.scpi_lock:
@@ -161,7 +164,15 @@ class ITECH_IT7322H(BaseDevice):
             cmd = "OUTP 0" if current_state == "1" else "OUTP 1"
             self.send_scpi(cmd, expect_response=False)
             time.sleep(0.3)                     # прибору нужно время переключить реле
-            return self.send_scpi("SYST:ERR?")
+            err = self.send_scpi("SYST:ERR?")
+            time.sleep(0.15)
+            self.send_scpi("SYST:LOC", expect_response=False)
+            return err
+
+    def set_local(self):
+        """Вернуть прибор в локальный режим (выйти из SYST:REM)."""
+        with self.scpi_lock:
+            return self.send_scpi("SYST:LOC", expect_response=False)
 
 
 # =====================================================================

@@ -9,8 +9,10 @@ from devices import devices
 
 @ui.page('/')
 def index():
-    ui.label('Система мониторинга приборов') \
-        .classes('text-3xl text-blue-8 font-bold q-mb-lg mt-4 ml-4')
+    with ui.row().classes('w-full items-center justify-center gap-3 q-mb-lg mt-4'):
+        ui.icon('memory', size='2.5rem').classes('text-cyan-4')
+        ui.label('Система мониторинга приборов') \
+            .classes('text-4xl text-cyan-3 font-bold font-mono tracking-wider')
 
     with ui.row().classes('w-full p-4 gap-6'):
         poll_states = []

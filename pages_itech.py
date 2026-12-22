@@ -15,12 +15,12 @@ def build_itech_panel(dev):
     state = {
         'running': True, 'polling': False,
         'timer_running': False, 'timer_start': 0, 'elapsed': 0.0,
-        'log_data': [], 'out_state': '0',
+        'log_data': [], 'out_state': '0', 'settings_loaded': False,
         'times': [], 'volts': [], 'currs': [], 'powers': [], 'pfs': [], 'peaks': [],
     }
     v_val, f_val, c_val = "220.0", "50.0", "3.0"
 
-    with ui.row().classes('w-full items-center bg-gray-100 p-2 rounded mb-4'):
+    with ui.row().classes('w-full items-center bg-gray-800 p-2 rounded mb-4'):
         ui.button(icon='arrow_back', on_click=lambda: ui.navigate.to('/')).props('flat round')
         ui.label(dev.name).classes('text-2xl font-bold ml-2')
         status_led = ui.icon('circle', size='1.2rem').classes('ml-auto text-gray-400')
@@ -39,7 +39,7 @@ def build_itech_panel(dev):
                     btn_apply = ui.button('ПРИМЕНИТЬ', color='blue')
                     btn_out = ui.button('Включить выход', color='green').classes('ml-auto')
 
-            with ui.row().classes('w-full justify-around items-center bg-gray-50 p-3 rounded shadow-sm'):
+            with ui.row().classes('w-full justify-around items-center bg-gray-800 p-3 rounded shadow-sm'):
                 lbl_v = ui.label('0.000 V').classes('text-3xl text-blue-6 font-mono font-bold')
                 lbl_i = ui.label('0.000 A').classes('text-3xl text-red-6 font-mono font-bold')
                 lbl_p = ui.label('0.000 W').classes('text-3xl text-green-6 font-mono font-bold')
@@ -103,6 +103,7 @@ def build_itech_panel(dev):
                 log_view = ui.log(max_lines=50).classes('w-full h-64 text-xs font-mono bg-black text-gray-300')
 
     async def apply_settings():
+        state['settings_loaded'] = True
         btn_apply.disable()
         try:
             res = await asyncio.to_thread(
@@ -302,12 +303,15 @@ def build_itech_panel(dev):
 
     async def load_initial_settings():
         await asyncio.sleep(0.3)
-        if not state['running']:
+        if not state['running'] or state.get('settings_loaded'):
             return
         try:
             v, f, c = await asyncio.to_thread(dev.get_settings)
         except Exception:
             return
+        if state.get('settings_loaded'):
+            return
+        state['settings_loaded'] = True
         if v and v != "ERR":
             in_v.value = v
         if f and f != "ERR":
@@ -328,6 +332,11 @@ def build_itech_panel(dev):
         state['running'] = False
         try:
             poll_task.cancel()
+        except Exception:
+            pass
+
+        try:
+            asyncio.create_task(asyncio.to_thread(dev.set_local))
         except Exception:
             pass
 

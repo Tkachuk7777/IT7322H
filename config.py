@@ -9,7 +9,7 @@
 #   3. Импортируй его ниже и добавь в словарь DEVICES.
 # =====================================================================
 
-from configs import itech_1, it8513b_1
+from configs import itech_1, it8513b_1, itech_2
 
 DEVICES = {}
 
@@ -20,3 +20,7 @@ DEVICES["itech_1"] = itech_1.DEVICE
 # Раскомментируется, когда SCPI на приборе включён и ENABLED = True
 if getattr(it8513b_1, "ENABLED", False):
     DEVICES["it8513b_1"] = it8513b_1.DEVICE
+
+# ── ITECH IT7322H (№ 2, 172.16.8.217) ──
+if getattr(itech_2, "ENABLED", False):
+    DEVICES["itech_2"] = itech_2.DEVICE

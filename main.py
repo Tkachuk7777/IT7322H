@@ -29,11 +29,11 @@ def device_page(device_id: str):
     else:
         ui.label(f'Нет панели для типа {cls_name}').classes('text-red-500')
 
-
 ui.run(
     title="ITECH Dashboard",
     port=8000,
     host='0.0.0.0',
     reload=False,
     reconnect_timeout=60,
+    dark=True,
 )
