@@ -1,1 +1,6 @@
-.aider*
+__pycache__/
+*.pyc
+*.bak-*
+itech_diagnostics.log
+venv/
+.venv/
